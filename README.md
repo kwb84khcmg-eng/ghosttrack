@@ -1,53 +1,34 @@
 # GhostTrack
-Useful tool to track location or mobile number, so this tool can be called osint or also information gathering
 
-<img src="https://github.com/HunxByts/GhostTrack/blob/main/asset/bn.png"/>
+GhostTrack is a small local web app for public-information lookups. It provides the original IP lookup, public-IP display, phone-number metadata, and username profile checks through a browser interface. The original terminal program remains available as `python3 GhostTR.py`.
 
-New update :
-```Version 2.2```
+## Run it
 
-### Instalation on Linux (deb)
-```
-sudo apt-get install git
-sudo apt-get install python3
-```
+1. Install Python 3.
+2. Install the existing Python dependencies:
 
-### Instalation on Termux
-```
-pkg install git
-pkg install python3
-```
+   ```bash
+   pip3 install -r requirements.txt
+   ```
 
-### Usage Tool
-```
-git clone https://github.com/HunxByts/GhostTrack.git
-cd GhostTrack
-pip3 install -r requirements.txt
+3. Start the app from this folder:
+
+   ```bash
+   python3 app.py
+   ```
+
+4. Open <http://127.0.0.1:8000> in your browser. Press `Ctrl+C` in the terminal to stop it.
+
+The app binds to `127.0.0.1`, so its web interface is available only on the same computer. IP lookups use the ipwho.is and ipify public services and need an internet connection. Phone details are derived from the public numbering plan database included in `phonenumbers`. Username checks request public profile pages and treat HTTP 200 responses as a match; platform blocking and redirects can make these checks inaccurate.
+
+Use the tools lawfully and with respect for privacy. IP geolocation is approximate and does not reveal a person's precise or live location. Phone-number metadata does not identify the subscriber or locate a phone.
+
+## Original terminal interface
+
+The original menu-based program remains unchanged:
+
+```bash
 python3 GhostTR.py
 ```
 
-Display on the menu ```IP Tracker```
-
-<img src="https://github.com/HunxByts/GhostTrack/blob/main/asset/ip.png " />
-
-on the IP Track menu, you can combo with the seeker tool to get the target IP
-<details>
-<summary>:zap: Install Seeker :</summary>
-- <strong><a href="https://github.com/thewhiteh4t/seeker">Get Seeker</a></strong>
-</details>
-
-Display on the menu ```Phone Tracker```
-
-<img src="https://github.com/HunxByts/GhostTrack/blob/main/asset/phone.png" />
-
-on this menu you can search for information from the target phone number
-
-Display on the menu ```Username Tracker```
-
-<img src="https://github.com/HunxByts/GhostTrack/blob/main/asset/User.png"/>
-on this menu you can search for information from the target username on social media
-
-<details>
-<summary>:zap: Author :</summary>
-- <strong><a href="https://github.com/HunxByts">HunxByts</a></strong>
-</details>
+Original project and author: [HunxByts/GhostTrack](https://github.com/HunxByts/GhostTrack), by [HunxByts](https://github.com/HunxByts).
