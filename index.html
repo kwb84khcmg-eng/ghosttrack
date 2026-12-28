@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>GhostTrack · Public information tools</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2d;
+      --panel-soft: #182239;
+      --line: #26334d;
+      --text: #eef3ff;
+      --muted: #97a6c1;
+      --accent: #72e0c1;
+      --accent-dark: #102e2b;
+      --danger: #ff9eaa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 0%, #183b4350, transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    a { color: var(--accent); }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ffffff12;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      color: var(--accent); background: var(--accent-dark);
+      border: 1px solid #72e0c144; border-radius: 12px; font-size: 20px;
+    }
+    .local-tag { color: var(--muted); font-size: 13px; }
+    .local-tag span { color: var(--accent); }
+    main { padding: 64px 0 50px; }
+    .intro { max-width: 710px; margin-bottom: 34px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 12px 0; font-size: clamp(34px, 6vw, 54px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro p { max-width: 640px; margin: 0; color: var(--muted); font-size: 17px; }
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 26px 0 30px; padding: 14px 16px;
+      color: #c7d3e8; background: #101a29; border: 1px solid #27374b; border-radius: 12px;
+      font-size: 13px;
+    }
+    .notice strong { color: var(--accent); white-space: nowrap; }
+    .workspace { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
+    nav { display: grid; gap: 8px; }
+    .tab {
+      width: 100%; display: flex; gap: 12px; align-items: center;
+      padding: 13px 14px; border: 1px solid transparent; border-radius: 11px;
+      color: #aebbd0; background: transparent; text-align: left; cursor: pointer;
+    }
+    .tab:hover { background: #ffffff08; color: var(--text); }
+    .tab[aria-selected="true"] { color: var(--text); background: var(--panel-soft); border-color: var(--line); }
+    .tab-icon { width: 24px; color: var(--accent); text-align: center; font-size: 17px; }
+    .card { min-height: 310px; padding: clamp(20px, 4vw, 30px); background: #111a2bf2; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 22px 60px #0002; }
+    .view[hidden] { display: none; }
+    h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; }
+    .description { margin: 0 0 24px; color: var(--muted); }
+    .form-row { display: flex; gap: 10px; }
+    input, select {
+      min-width: 0; height: 46px; padding: 0 13px;
+      color: var(--text); background: #0b1221; border: 1px solid #34425b; border-radius: 9px; outline: none;
+    }
+    input { flex: 1; }
+    select { width: 156px; }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #72e0c122; }
+    button.action {
+      min-width: 116px; height: 46px; padding: 0 18px; border: 0; border-radius: 9px;
+      color: #071612; background: var(--accent); font-weight: 750; cursor: pointer;
+    }
+    button.action:hover { filter: brightness(1.07); }
+    button.secondary {
+      min-height: 38px; margin-top: 11px; padding: 0 12px;
+      color: var(--accent); background: transparent; border: 1px solid #72e0c155;
+      border-radius: 8px; cursor: pointer;
+    }
+    button:disabled { cursor: wait; opacity: .65; }
+    .result { margin-top: 22px; }
+    .status { color: var(--muted); font-size: 13px; }
+    .status.error { color: var(--danger); }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .result-item { padding: 12px 14px; background: #0b1221; border: 1px solid #202c41; border-radius: 10px; overflow-wrap: anywhere; }
+    .result-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .result-value { font-weight: 600; }
+    .profiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .profile { display: flex; justify-content: space-between; gap: 12px; padding: 11px 13px; background: #0b1221; border: 1px solid #202c41; border-radius: 9px; text-decoration: none; }
+    .profile:hover { border-color: #72e0c177; background: #111d2e; }
+    .profile span:last-child { color: var(--muted); }
+    .footnote { margin: 15px 0 0; color: var(--muted); font-size: 12px; }
+    footer { padding: 0 0 34px; color: #73819c; font-size: 12px; }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 28px, 560px); }
+      main { padding-top: 42px; }
+      .workspace { grid-template-columns: 1fr; gap: 14px; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab { padding: 10px; font-size: 13px; }
+      .tab-icon { width: 19px; }
+      .form-row { flex-wrap: wrap; }
+      .form-row input { flex-basis: 100%; }
+      .form-row select { flex: 1; }
+      .form-row button { flex: 1; }
+      .result-grid, .profiles { grid-template-columns: 1fr; }
+      .notice { display: block; }
+      .notice strong { display: block; margin-bottom: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">◉</div><span>GHOSTTRACK</span></div>
+      <div class="local-tag"><span>●</span> Local app</div>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Public information tools</div>
+        <h1>Useful signals.<br>One simple workspace.</h1>
+        <p>Look up approximate IP geolocation, inspect public phone-number metadata, or open username profile searches.</p>
+      </section>
+      <div class="notice"><strong>Privacy note</strong><span>Use these tools only for lawful, consent-based purposes. IP locations are approximate; phone results come from public numbering data and do not reveal a person's live location or identity.</span></div>
+      <div class="workspace">
+        <nav role="tablist" aria-label="Tools">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="ip-panel" data-tab="ip"><span class="tab-icon">⌖</span>IP lookup</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="phone-panel" data-tab="phone"><span class="tab-icon">＋</span>Phone details</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="username-panel" data-tab="username"><span class="tab-icon">＠</span>Username search</button>
+        </nav>
+        <section class="card">
+          <section class="view" id="ip-panel" role="tabpanel">
+            <h2>IP address lookup</h2>
+            <p class="description">View approximate public geolocation and network information.</p>
+            <form class="form-row" id="ip-form">
+              <input name="ip" aria-label="IP address" placeholder="IPv4, IPv6, or type “me” for your IP" autocomplete="off" required>
+              <button class="action" type="submit">Look up IP</button>
+            </form>
+            <button class="secondary" id="my-ip-button" type="button">Show my public IP</button>
+            <div class="result" id="ip-result" aria-live="polite"></div>
+          </section>
+          <section class="view" id="phone-panel" role="tabpanel" hidden>
+            <h2>Phone number details</h2>
+            <p class="description">Check number format, validity, numbering region, and carrier data when available.</p>
+            <form class="form-row" id="phone-form">
+              <input name="number" aria-label="Phone number" placeholder="+1 202 555 0143" autocomplete="off" required>
+              <select name="region" aria-label="Default region">
+                <option value="ID">Indonesia (ID)</option><option value="US">United States (US)</option>
+                <option value="GB">United Kingdom (GB)</option><option value="AU">Australia (AU)</option>
+                <option value="IN">India (IN)</option><option value="CA">Canada (CA)</option>
+                <option value="DE">Germany (DE)</option><option value="FR">France (FR)</option>
+                <option value="JP">Japan (JP)</option><option value="SG">Singapore (SG)</option>
+              </select>
+              <button class="action" type="submit">Check number</button>
+            </form>
+            <div class="result" id="phone-result" aria-live="polite"></div>
+          </section>
+          <section class="view" id="username-panel" role="tabpanel" hidden>
+            <h2>Username profile search</h2>
+            <p class="description">Check the same public username across social platforms and open any profile links.</p>
+            <form class="form-row" id="username-form">
+              <input name="username" aria-label="Username" placeholder="Enter a username" autocomplete="off" required>
+              <button class="action" type="submit">Create links</button>
+            </form>
+            <div class="result" id="username-result" aria-live="polite"></div>
+            <p class="footnote">Availability checks use HTTP status codes; platform blocking or redirects can make results inaccurate.</p>
+          </section>
+        </section>
+      </div>
+    </main>
+    <footer>GhostTrack · Local interface for public information lookups</footer>
+  </div>
+  <script>
+    const tabs = [...document.querySelectorAll(".tab")];
+    const views = [...document.querySelectorAll(".view")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+      views.forEach((view) => { view.hidden = view.id !== tab.getAttribute("aria-controls"); });
+    }));
+
+    function setStatus(target, message, error = false) {
+      target.replaceChildren();
+      const status = document.createElement("p");
+      status.className = `status${error ? " error" : ""}`;
+      status.textContent = message;
+      target.append(status);
+    }
+
+    function renderFields(target, entries) {
+      const grid = document.createElement("div");
+      grid.className = "result-grid";
+      entries.filter(([, value]) => value !== null && value !== undefined && value !== "")
+        .forEach(([label, value]) => {
+          const item = document.createElement("div");
+          item.className = "result-item";
+          const name = document.createElement("span");
+          name.className = "result-label";
+          name.textContent = label;
+          const content = document.createElement("span");
+          content.className = "result-value";
+          if (label === "Map" && value) {
+            const link = document.createElement("a");
+            link.href = value;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open map";
+            content.append(link);
+          } else {
+            content.textContent = Array.isArray(value) ? value.join(", ") : String(value);
+          }
+          item.append(name, content);
+          grid.append(item);
+        });
+      target.replaceChildren(grid);
+    }
+
+    async function submitForm(form, endpoint, resultId, render) {
+      const target = document.getElementById(resultId);
+      const button = form.querySelector("button[type=submit]");
+      const params = new URLSearchParams(new FormData(form));
+      button.disabled = true;
+      setStatus(target, "Working…");
+      try {
+        const response = await fetch(`${endpoint}?${params}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Request failed.");
+        render(target, data);
+      } catch (error) {
+        setStatus(target, error.message || "Request failed.", true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("ip-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitForm(event.currentTarget, "/api/ip", "ip-result", (target, data) => {
+        renderFields(target, [
+          ["IP address", data.ip], ["Type", data.type], ["Country", `${data.flag || ""} ${data.country || ""} (${data.country_code || ""})`],
+          ["City", data.city], ["Region", data.region], ["Region code", data.region_code], ["Continent", data.continent], ["Continent code", data.continent_code], ["Coordinates", data.latitude != null ? `${data.latitude}, ${data.longitude}` : null],
+          ["Map", data.maps_url], ["Postal code", data.postal], ["Calling code", data.calling_code], ["Capital", data.capital], ["European Union", data.is_eu],
+          ["Borders", data.borders],
+          ["ISP", data.isp], ["Organization", data.organization], ["ASN", data.asn], ["Domain", data.domain],
+          ["Timezone", data.timezone], ["Timezone abbreviation", data.timezone_abbr], ["Daylight saving time", data.is_dst], ["Local time", data.local_time], ["UTC offset", data.utc_offset]
+        ]);
+      });
+    });
+
+    document.getElementById("phone-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitForm(event.currentTarget, "/api/phone", "phone-result", (target, data) => {
+        renderFields(target, [
+          ["Valid number", data.valid], ["Possible number", data.possible], ["Type", data.type],
+          ["Location", data.location], ["Region", data.region_code], ["Carrier", data.carrier],
+          ["Timezone", data.timezones], ["International format", data.international],
+          ["Mobile format", data.mobile_format], ["Original number", data.original_number],
+          ["E.164 format", data.e164], ["Country calling code", data.country_code], ["National number", data.national_number]
+        ]);
+      });
+    });
+
+    document.getElementById("username-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitForm(event.currentTarget, "/api/username", "username-result", (target, data) => {
+        const grid = document.createElement("div");
+        grid.className = "profiles";
+        data.profiles.forEach((profile) => {
+          const link = document.createElement("a");
+          link.className = "profile";
+          link.href = profile.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          const name = document.createElement("span");
+          name.textContent = profile.name;
+          const arrow = document.createElement("span");
+          arrow.textContent = profile.found ? "Found · 200 ↗" : profile.status ? `Not found · ${profile.status} ↗` : "Could not check ↗";
+          link.append(name, arrow);
+          grid.append(link);
+        });
+        target.replaceChildren(grid);
+      });
+    });
+
+    document.getElementById("my-ip-button").addEventListener("click", async (event) => {
+      const target = document.getElementById("ip-result");
+      const button = event.currentTarget;
+      button.disabled = true;
+      setStatus(target, "Checking your public IP…");
+      try {
+        const response = await fetch("/api/my-ip");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Request failed.");
+        renderFields(target, [["Your public IP address", data.ip]]);
+      } catch (error) {
+        setStatus(target, error.message || "Request failed.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+  </script>
+</body>
+</html>
